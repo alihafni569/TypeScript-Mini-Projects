@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Restaurant Table Manager</title>
+
+    <style>
+      /* =========================================================
+         ✅ Base Styles (UI look & feel)
+         ========================================================= */
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: radial-gradient(circle at top, #111827, #020617 60%);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        color: #f9fafb;
+      }
+
+      /* ✅ App container (2 columns: left tables, right menu+order) */
+      .shell {
+        width: 1200px;
+        max-width: 96vw;
+        background: #020617;
+        border-radius: 22px;
+        box-shadow: 0 26px 70px rgba(0, 0, 0, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        padding: 22px 24px 24px;
+        display: grid;
+        grid-template-columns: 1.1fr 2fr;
+        gap: 18px;
+      }
+
+      /* ✅ Header (title + badge) */
+      .header {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 4px;
+      }
+
+      .header-title {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .header h1 {
+        margin: 0;
+        font-size: 1.9rem;
+      }
+
+      .header p {
+        margin: 0;
+        font-size: 0.95rem;
+        color: #9ca3af;
+      }
+
+      .badge {
+        background: rgba(37, 99, 235, 0.15);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 0.78rem;
+        color: #bfdbfe;
+        border: 1px solid rgba(59, 130, 246, 0.6);
+      }
+
+      /* =========================================================
+         ✅ LEFT PANEL: Tables
+         ========================================================= */
+      .left-panel {
+        border-right: 1px solid rgba(55, 65, 81, 0.9);
+        padding-right: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .section-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .card {
+        background: #030712;
+        border-radius: 16px;
+        border: 1px solid rgba(55, 65, 81, 0.9);
+        padding: 14px 16px;
+      }
+
+      .tables-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 350px;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+
+      .table-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-radius: 12px;
+        padding: 8px 10px;
+        background: radial-gradient(
+          circle at left,
+          rgba(15, 23, 42, 0.9),
+          #020617
+        );
+        border: 1px solid rgba(55, 65, 81, 0.9);
+      }
+
+      .table-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .table-name {
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+
+      .table-status {
+        font-size: 0.78rem;
+        color: #9ca3af;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+
+      .dot-open {
+        background: #22c55e;
+      }
+
+      .dot-closed {
+        background: #f97316;
+      }
+
+      .table-actions {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      /* =========================================================
+         ✅ Buttons
+         ========================================================= */
+      button {
+        padding: 7px 12px;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #e5e7eb;
+        background: #2563eb;
+        transition: background 0.18s ease, transform 0.12s ease,
+          box-shadow 0.18s ease;
+        box-shadow: 0 3px 10px rgba(37, 99, 235, 0.45);
+        white-space: nowrap;
+      }
+
+      button:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+        box-shadow: 0 5px 16px rgba(37, 99, 235, 0.7);
+      }
+
+      button:active {
+        transform: translateY(0);
+        box-shadow: 0 3px 8px rgba(37, 99, 235, 0.45);
+      }
+
+      .btn-secondary {
+        background: #6b7280;
+        box-shadow: 0 3px 10px rgba(75, 85, 99, 0.6);
+      }
+
+      .btn-secondary:hover {
+        background: #4b5563;
+      }
+
+      .btn-danger {
+        background: #dc2626;
+        box-shadow: 0 3px 10px rgba(220, 38, 38, 0.6);
+      }
+
+      .btn-danger:hover {
+        background: #b91c1c;
+      }
+
+      .btn-small {
+        padding: 4px 9px;
+        font-size: 0.78rem;
+      }
+
+      .selected-label {
+        font-size: 0.82rem;
+        color: #9ca3af;
+        margin-top: 4px;
+      }
+
+      /* =========================================================
+         ✅ RIGHT PANEL: Menu + Current Order
+         ========================================================= */
+      .right-panel {
+        display: grid;
+        grid-template-rows: 1.2fr 1fr;
+        gap: 10px;
+      }
+
+      .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 10px;
+      }
+
+      .menu-item {
+        background: radial-gradient(circle at top, #111827, #020617 55%);
+        border-radius: 14px;
+        border: 1px solid rgba(55, 65, 81, 0.9);
+        padding: 10px 11px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .menu-name {
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+
+      .menu-desc {
+        font-size: 0.78rem;
+        color: #9ca3af;
+      }
+
+      .menu-footer {
+        margin-top: 4px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .menu-price {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #22c55e;
+      }
+
+      .order-card {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+        background: #020617;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(55, 65, 81, 0.9);
+      }
+
+      thead {
+        background: #0f172a;
+      }
+
+      th,
+      td {
+        padding: 6px 8px;
+        border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+        text-align: left;
+      }
+
+      th {
+        font-weight: 600;
+        color: #e5e7eb;
+      }
+
+      tbody tr:nth-child(even) {
+        background: #020617;
+      }
+
+      tbody tr:nth-child(odd) {
+        background: #030712;
+      }
+
+      .qty-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .qty-value {
+        min-width: 24px;
+        text-align: center;
+      }
+
+      .order-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 4px;
+      }
+
+      .total-label {
+        font-size: 0.9rem;
+        color: #9ca3af;
+      }
+
+      .total-value {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #4ade80;
+      }
+
+      .order-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .order-empty {
+        font-size: 0.8rem;
+        color: #9ca3af;
+        margin-top: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <!-- =========================================================
+           ✅ HEADER
+           ========================================================= -->
+      <div class="header">
+        <div class="header-title">
+          <h1>Restaurant Table Manager</h1>
+          <p>Open tables, add orders from the menu, print checks in a popup.</p>
+        </div>
+        <div class="badge">
+          Client-Side • JavaScript + window.open() Print Popup
+        </div>
+      </div>
+
+      <!-- =========================================================
+           ✅ LEFT: TABLES
+           ========================================================= -->
+      <div class="left-panel">
+        <div class="card">
+          <div class="section-title">🪑 Tables</div>
+
+          <!-- ✅ JS will render all tables here -->
+          <div id="tablesList" class="tables-list"></div>
+
+          <!-- ✅ Shows which table is currently selected -->
+          <div id="selectedTableLabel" class="selected-label">
+            Selected table: none
+          </div>
+
+          <!-- ✅ Demo controls -->
+          <div
+            style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap"
+          >
+            <button class="btn-secondary btn-small" onclick="addNewTable()">
+              + Add Table
+            </button>
+            <button class="btn-secondary btn-small" onclick="resetAll()">
+              Reset All (Demo)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           ✅ RIGHT: MENU + CURRENT ORDER
+           ========================================================= -->
+      <div class="right-panel">
+        <!-- ✅ MENU -->
+        <div class="card">
+          <div class="section-title">📋 Menu</div>
+          <div id="menuGrid" class="menu-grid"></div>
+        </div>
+
+        <!-- ✅ ORDER -->
+        <div class="card order-card">
+          <div class="section-title">🧾 Current Table Order</div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 35%">Item</th>
+                <th style="width: 15%">Price</th>
+                <th style="width: 25%">Qty</th>
+                <th style="width: 20%">Subtotal</th>
+                <th style="width: 5%"></th>
+              </tr>
+            </thead>
+            <tbody id="orderBody"></tbody>
+          </table>
+
+          <!-- ✅ Shown when there is no order to display -->
+          <div id="orderEmpty" class="order-empty">
+            No table selected or no items yet.
+          </div>
+
+          <div class="order-footer">
+            <div>
+              <span class="total-label">Total:</span>
+              <span id="orderTotal" class="total-value">$0.00</span>
+            </div>
+
+            <div class="order-actions">
+              <button class="btn-secondary btn-small" onclick="clearOrder()">
+                Clear Order
+              </button>
+              <button onclick="printCheckAndClose()">
+                Print Check & Close Table
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="dist/app.js"></script>
+  </body>
+</html>
