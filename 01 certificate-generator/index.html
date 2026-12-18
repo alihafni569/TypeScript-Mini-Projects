@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- ✅ Makes the page responsive on mobiles/tablets -->
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+    <!-- ✅ Browser tab title -->
+    <title>Certificate Generator — Management Dose</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <div class="page">
+      <!-- ======================================================
+           ✅ LEFT SIDE: Form Panel (user inputs)
+           ====================================================== -->
+      <div class="panel" id="formPanel">
+        <h2>Certificate Fields</h2>
+        <p class="hint">
+          Type values below — the certificate updates instantly.
+          <br />
+          Validation rules apply. Print is enabled only when all fields are ✅
+          valid.
+        </p>
+
+        <!-- ✅ Student Name input group -->
+        <div class="row" id="rowName">
+          <label for="studentName">Student Name</label>
+          <input
+            id="studentName"
+            type="text"
+            placeholder="e.g., Ahmed Al-Khaled"
+            autocomplete="off"
+          />
+          <div class="error">Name is required (min 3 characters).</div>
+        </div>
+
+        <!-- ✅ Course Name input group -->
+        <div class="row" id="rowCourse">
+          <label for="courseName">Course Name</label>
+          <textarea
+            id="courseName"
+            placeholder="e.g., Goal Setting: Crafting and Achieving Your Objectives."
+          ></textarea>
+          <div class="error">Course name is required (min 6 characters).</div>
+        </div>
+
+        <!-- ✅ Instructor Name input group -->
+        <div class="row" id="rowInstructor">
+          <label for="instructorName">Instructor Name</label>
+          <input
+            id="instructorName"
+            type="text"
+            placeholder="e.g., Dr. Mohammed Abu-Hadhoud"
+            autocomplete="off"
+          />
+          <div class="error">
+            Instructor name is required (min 3 characters).
+          </div>
+        </div>
+
+        <!-- ✅ Signature image upload -->
+        <div class="row" id="rowSignature">
+          <label for="signatureFile">Signature Image</label>
+          <input id="signatureFile" type="file" accept="image/*" />
+          <div class="fileHint">
+            Upload a PNG/JPG/WebP. It will update the signature instantly.
+          </div>
+          <div class="error">Please upload a signature image.</div>
+        </div>
+
+        <!-- ✅ Issued date -->
+        <div class="row" id="rowIssued">
+          <label for="issuedDate">Issued Date</label>
+          <input id="issuedDate" type="date" />
+          <div class="error">Please select an issued date.</div>
+        </div>
+
+        <!-- ✅ Serial number -->
+        <div class="row" id="rowSerial">
+          <label for="serial">Certificate Serial</label>
+          <input
+            id="serial"
+            type="text"
+            placeholder="e.g., MD-2025-000123"
+            autocomplete="off"
+          />
+          <div class="error">
+            Serial is required (letters/numbers/- only, min 6).
+          </div>
+        </div>
+
+        <!-- ✅ Actions -->
+        <div class="actions">
+          <button type="button" id="btnFillDemo">Fill Demo</button>
+          <button type="button" id="btnReset">Reset</button>
+          <button type="button" class="primary" id="btnPrint" disabled>
+            Print A4 Landscape
+          </button>
+        </div>
+
+        <!-- ✅ Text message showing whether form is valid or not -->
+        <div class="status" id="statusLine"></div>
+      </div>
+
+      <!-- ======================================================
+           ✅ RIGHT SIDE: Preview Panel (certificate output)
+           ====================================================== -->
+      <div class="previewWrap">
+        <!-- ✅ Toolbar above the certificate -->
+        <div class="toolbar panel">
+          <div class="small">
+            Preview (Print will output ONLY the certificate)
+          </div>
+          <div class="small" id="validBadge">❌ Not ready to print</div>
+        </div>
+
+        <!-- ✅ Certificate Preview -->
+        <div class="mdc-cert" id="cert">
+          <div class="mdc-frame-outer">
+            <div class="mdc-frame-inner">
+              <!-- ✅ META (top info) -->
+              <table class="mdc-meta" width="100%">
+                <tr>
+                  <td class="mdc-metaCell mdc-left" width="60%">
+                    <div class="mdc-metaLabel">Issued Date</div>
+                    <div class="mdc-metaValue" id="certIssued">—</div>
+                  </td>
+                  <td class="mdc-metaCell mdc-right">
+                    <div class="mdc-metaLabel">Certificate Serial</div>
+                    <div class="mdc-metaValue mdc-mono" id="certSerial">—</div>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- ✅ Header logo -->
+              <div class="mdc-header">
+                <img class="mdc-logo" src="Logo.png" alt="Logo" />
+              </div>
+
+              <div class="mdc-title">Certificate of Completion</div>
+              <div class="mdc-subtitle">This is proudly presented to</div>
+
+              <!-- ✅ Student name will be injected here -->
+              <div class="mdc-name" id="certName">Student Name</div>
+
+              <div class="mdc-text">for successfully completing</div>
+
+              <!-- ✅ Course name will be injected here -->
+              <div class="mdc-course" id="certCourse">
+                Course Name Goes Here
+              </div>
+
+              <div class="mdc-divider"></div>
+
+              <!-- ✅ Seal + Signature -->
+              <div class="mdc-bottom">
+                <table width="100%" class="mdc-bottomTable">
+                  <tr>
+                    <!-- ✅ Left: Seal -->
+                    <td class="mdc-sealCol">
+                      <img
+                        class="mdc-sealImg"
+                        src="Certified.png"
+                        alt="Seal"
+                        width="110"
+                        height="110"
+                      />
+                    </td>
+
+                    <!-- ✅ Right: Signature + instructor name -->
+                    <td class="mdc-sigCol">
+                      <!-- ✅ Signature image is changeable via JS -->
+                      <img
+                        class="mdc-sigImg"
+                        id="certSignatureImg"
+                        src="DefaultSig.png"
+                        alt="Signature"
+                        width="250"
+                        height="100"
+                      />
+                      <div class="mdc-sigLine"></div>
+
+                      <!-- ✅ Instructor name will be injected here -->
+                      <div class="mdc-sigName" id="certInstructor">
+                        Dr. Mohammed Abu-Hadhoud
+                      </div>
+
+                      <div class="mdc-sigSpacer">&nbsp;</div>
+                    </td>
+                  </tr>
+                </table>
+              </div>
+
+              <!-- ✅ Website footer inside certificate -->
+              <div class="mdc-footer">www.Website.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="dist/app.js"></script>
+  </body>
+</html>
